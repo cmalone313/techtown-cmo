@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechTown CMO Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a CMO's operating desk a whole team runs from, dense and decisive
+   IDEA an airport departures board crossed with a coach's playbook: five lanes, every event a departure with a countdown runway
+   PICTURE the 13-week runway: five audience lanes, each event a block with its promotion ramp shaded ahead of it, today as a yellow line
+   COLOUR white ground, black ink, concrete #d8d8d4 planes, safety yellow #ffe600 only for today and what is due; five quiet lane tints
+   TYPE Hanken Grotesk 800 for titles and figures, 400/500 for text
+   LAYOUT title and finding across the top, runway full width beneath, then due-this-week and dark-stream alerts in two columns; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#f1f1ee);--mute:light-dark(#5b5b57,#a9a9a3);--plane:light-dark(#d8d8d4,#2c2c2a);--plane2:light-dark(#eeeeeb,#232321);--rule:light-dark(#c9c9c4,#3a3a37);--y:#ffe600;--yi:#111;--red:light-dark(#c4320a,#ff7a52);
+--s1:light-dark(#3d6b8c,#7fb0d4);--s2:light-dark(#2f7a5d,#6cc59e);--s3:light-dark(#8a4fb0,#c79be6);--s4:light-dark(#b0531d,#f0a06a);--s5:light-dark(#9a7a12,#e3c55a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{border-bottom:2px solid var(--ink);padding:14px max(4vw,16px);position:sticky;top:0;background:var(--bg);z-index:5}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand span{font-weight:500;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:4px;font-weight:600;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--plane2)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;letter-spacing:-.025em;margin:0 0 10px;font-weight:800;text-wrap:balance;max-width:22ch}
+h2{font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+h3{font-size:18px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;color:var(--mute);max-width:68ch}
+.meta{font-size:13px;color:var(--mute)}
+.view{display:none}.view.on{display:block}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0}
+.figs div{padding:12px 14px 12px 0;border-right:1px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.figs span{font-size:14px;color:var(--mute)}
+.runway{border:1px solid var(--rule);background:var(--plane2);border-radius:6px;padding:10px 0 6px}
+.rw-scroll{overflow-x:auto}
+.rw{position:relative;min-width:760px;padding:0 12px}
+.rw-head{display:grid;grid-template-columns:150px 1fr;font-size:13px;color:var(--mute)}
+.rw-weeks{position:relative;height:22px}
+.rw-weeks span{position:absolute;top:0;white-space:nowrap}
+.lane{display:grid;grid-template-columns:150px 1fr;align-items:center;border-top:1px solid var(--rule);min-height:54px}
+.lane-name{font-weight:700;font-size:14px;line-height:1.2;padding-right:10px;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.track{position:relative;height:54px}
+.ev{position:absolute;top:9px;height:36px;border-radius:3px;color:#fff;font-size:12px;font-weight:700;padding:3px 6px;line-height:1.15;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;cursor:pointer;text-align:left;font-family:inherit}
+.ev:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.ramp{position:absolute;top:20px;height:14px;border-radius:2px;opacity:.28}
+.today{position:absolute;top:-22px;bottom:0;width:3px;background:var(--y);z-index:2;box-shadow:0 0 0 1px #0003}
+.today i{position:absolute;top:0;left:5px;font-style:normal;font-size:12px;font-weight:800;background:var(--y);color:var(--yi);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.dark-lane .track{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--red) 10%,transparent) 8px 16px)}
+.dark-lane .track::after{content:"Dark: nothing on the calendar";position:absolute;left:12px;top:17px;font-size:13px;font-weight:700;color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:26px}
+.panel{border:1px solid var(--rule);border-radius:6px;padding:16px;background:var(--bg)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--rule)}
+.task:first-of-type{border-top:0}
+.task input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
+.task .when{font-size:13px;font-weight:700;white-space:nowrap;padding:2px 6px;border-radius:3px;background:var(--plane)}
+.task .when.due{background:var(--y);color:var(--yi)}
+.task .when.late{background:var(--red);color:#fff}
+.task.done .what{text-decoration:line-through;color:var(--mute)}
+.what b{display:block;font-size:15px}
+.what span{font-size:14px;color:var(--mute)}
+.alert{border-left:4px solid var(--red);padding:8px 12px;margin:0 0 10px;background:color-mix(in srgb,var(--red) 7%,transparent)}
+.alert b{display:block}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--plane);margin:0 4px 4px 0;white-space:nowrap}
+button,.btn{font:600 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:not-allowed}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+input[type=text],input[type=number],input[type=month],select,textarea{font:16px "Hanken Grotesk",sans-serif;width:100%;padding:10px;border:1.5px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;align-items:end}
+.streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.scard{border:1px solid var(--rule);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.scard .hd{padding:14px 16px;color:#fff}
+.scard .hd h3{font-size:21px;margin:0}
+.scard .hd p{margin:4px 0 0;font-size:14px;opacity:.92}
+.scard .bd{padding:14px 16px;font-size:15px}
+.scard dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px}
+.scard dt{font-weight:700;font-size:13px;color:var(--mute)}
+.scard dd{margin:0}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.ladder div{background:var(--plane2);padding:8px;border-radius:4px;font-size:13px}
+.ladder b{display:block;font-size:12px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:11em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.bars .bar{height:18px;border-radius:2px}
+.bars .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.result{background:var(--ink);color:var(--bg);border-radius:6px;padding:20px}
+.result b.big{display:block;font-size:clamp(40px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.result .rrow{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff33;padding:8px 0;font-size:15px}
+.result .rrow span:last-child{font-weight:700;white-space:nowrap}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:320px}
+.msg{padding:12px 14px;border-radius:6px;max-width:80ch;white-space:pre-wrap;font-size:15px}
+.msg.me{background:var(--plane);align-self:flex-end}
+.msg.cmo{background:var(--plane2);border-left:4px solid var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.presets button{min-height:40px;font-size:14px}
+.post{border-top:1px solid var(--rule);padding:12px 0}
+.post pre{white-space:pre-wrap;font:15px/1.5 "Hanken Grotesk",sans-serif;margin:6px 0;background:var(--plane2);padding:10px;border-radius:4px}
+.plays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.plays div{border-top:3px solid var(--ink);padding-top:10px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--plane2);margin:10px 0}
+dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(560px,92vw);padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+@media(max-width:820px){.cols,.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bars .row{grid-template-columns:7.5em minmax(0,1fr) 3.5em}.scard dl{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.today{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px #ffe60055}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">TechTown CMO <span>· five streams, one front door</span></div>
+  <nav id="nav">
+    <a href="#command">Command</a><a href="#streams">Streams</a><a href="#studio">Content studio</a><a href="#kpis">KPIs</a><a href="#calculator">Budget calculator</a><a href="#playbook">Playbook</a><a href="#ask">Ask the CMO</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- COMMAND -->
+<section class="view band" id="v-command"><div class="wrap">
+  <h1 id="finding">Loading this week's call…</h1>
+  <p class="lede" id="findingSub">The runway refreshes every morning from TechTown's public events feed, plus anything the team adds in data/manual-events.json. Each event gets its promotion countdown automatically.</p>
+  <div class="figs" id="figs"></div>
+  <div class="runway"><div class="rw-scroll"><div class="rw" id="rw"></div></div></div>
+  <p class="meta" id="sync">Waiting for data.</p>
+  <div class="cols">
+    <div class="panel">
+      <h2>Due in the next 7 days</h2>
+      <p class="meta">Every event runs before, during and after. Tick a task when it ships; the whole team sees it.</p>
+      <div id="due"></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:18px">
+        <h2>Stream health</h2>
+        <div id="health"></div>
+      </div>
+      <div class="panel">
+        <h2>Monday memo</h2>
+        <p class="meta">The CMO reads the runway, KPIs and playbook and writes the week's priorities.</p>
+        <button id="memoBtn">Build this week's memo prompt</button>
+        <div id="memo" class="msg cmo" style="display:none;margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:22px"><h2>Team data</h2><p class="meta">On GitHub, tasks, the queue, KPIs and ideas save in your browser. Export to share or back up; commit the export as data/team-data.json to give everyone the same starting point.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportBtn">Export</button><button class="ghost" id="importBtn">Import pasted data</button></div><p class="meta" id="dataMsg"></p><textarea id="dataBox" aria-label="Team data JSON" placeholder="Paste exported team data here to import"></textarea></div>
+</div></section>
+
+<!-- STREAMS -->
+<section class="view band" id="v-streams"><div class="wrap">
+  <h1>Five audiences, five ladders, one front door</h1>
+  <p class="lede">Each stream climbs the toolkit's three pillars: generate demand, convert it, then keep it and turn it into referrals. Nothing is posted unless it moves someone up a rung.</p>
+  <div class="streams" id="streamCards"></div>
+</div></section>
+
+<!-- STUDIO -->
+<section class="view band" id="v-studio"><div class="wrap">
+  <h1>Content studio</h1>
+  <p class="lede">Pick a stream, a moment and a channel. The CMO drafts it to the toolkit's social and email briefs. Approve, edit or kill it, and the queue keeps the team in step.</p>
+  <div class="panel">
+    <div class="form">
+      <div><label for="stStream">Stream</label><select id="stStream"></select></div>
+      <div><label for="stEvent">Moment</label><select id="stEvent"></select></div>
+      <div><label for="stChannel">Channel</label><select id="stChannel"><option>Instagram</option><option>LinkedIn</option><option>Facebook</option><option>TikTok / Reels</option><option>Email</option><option>Partner toolkit</option></select></div>
+      <div><label for="stPillar">Pillar</label><select id="stPillar"><option value="1">1 · Generate demand</option><option value="2">2 · Convert demand</option><option value="3">3 · Retain and refer</option></select></div>
+    </div>
+    <div style="margin-top:12px"><label for="stNotes">Anything the CMO should know (optional)</label><textarea id="stNotes" placeholder="e.g. feature a Start Studio founder; push mentor sign-ups for the Feb 1 panel"></textarea></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button id="stGo">Draft it (copies a Claude prompt)</button><span class="meta" id="stMsg"></span></div>
+    <div id="stOut"></div>
+  </div>
+  <h2 style="margin-top:28px">Content queue</h2>
+  <div id="queue"></div>
+</div></section>
+
+<!-- KPIS -->
+<section class="view band" id="v-kpis"><div class="wrap">
+  <h1 id="kpiTitle">KPI tracker</h1>
+  <p class="lede">Log once a month per stream, the way the toolkit asks. The funnel is reach, then leads, then conversions, where a conversion is the stream's real yes: a tour, an application, an enrollment, a lease.</p>
+  <div class="panel">
+    <div class="form">
+      <div><label for="kMonth">Month</label><input type="month" id="kMonth"></div>
+      <div><label for="kStream">Stream</label><select id="kStream"></select></div>
+      <div><label for="kReach">Reach</label><input type="number" id="kReach" min="0"></div>
+      <div><label for="kEng">Engagement rate %</label><input type="number" id="kEng" min="0" step="0.1"></div>
+      <div><label for="kVisits">Site visits</label><input type="number" id="kVisits" min="0"></div>
+      <div><label for="kLeads">Leads</label><input type="number" id="kLeads" min="0"></div>
+      <div><label for="kConv">Conversions</label><input type="number" id="kConv" min="0"></div>
+      <div><label for="kSpend">Ad spend $</label><input type="number" id="kSpend" min="0"></div>
+      <div><button id="kSave">Save month</button></div>
+    </div>
+    <p class="meta" id="kMsg"></p>
+  </div>
+  <div class="cols">
+    <div class="panel"><h2 id="barsTitle">Leads by stream</h2><div class="bars" id="bars"></div></div>
+    <div class="panel"><h2>Toolkit benchmarks</h2>
+      <table><thead><tr><th>Measure</th><th class="n">Benchmark</th></tr></thead><tbody>
+      <tr><td>Facebook engagement rate</td><td class="n">1%</td></tr>
+      <tr><td>Instagram engagement rate, organic</td><td class="n">1%</td></tr>
+      <tr><td>Cold audience link CTR</td><td class="n">1%</td></tr>
+      <tr><td>Retargeting link CTR</td><td class="n">3%</td></tr>
+      <tr><td>Cost per link click</td><td class="n">$1</td></tr>
+      <tr><td>Lead magnet opt-in rate</td><td class="n">20%</td></tr>
+      <tr><td>Website bounce rate</td><td class="n">65%</td></tr>
+      </tbody></table>
+      <p class="note">From the CMO Swiss Army toolkit's KPI and calculator tabs.</p>
+    </div>
+  </div>
+  <h2 style="margin-top:26px">Every logged month</h2>
+  <div class="scroll"><table id="kTable"><thead><tr><th>Month</th><th>Stream</th><th class="n">Reach</th><th class="n">Eng %</th><th class="n">Visits</th><th class="n">Leads</th><th class="n">Conv.</th><th class="n">Lead→conv</th><th class="n">$ / conv.</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<!-- CALCULATOR -->
+<section class="view band" id="v-calculator"><div class="wrap">
+  <h1>What does a conversion cost us?</h1>
+  <p class="lede">This is the toolkit's lead-gen ads calculator, rebuilt for memberships, cohorts and leases. Set a goal and see the leads, clicks and spend it takes. Presets are sample starting values; replace them with your real close rates.</p>
+  <div class="presets" id="presets"></div>
+  <div class="calc">
+    <div class="panel"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(11em,1fr))">
+      <div><label for="cGoal">Conversions wanted</label><input type="number" id="cGoal" value="10" min="1"></div>
+      <div><label for="cValue">Value of one ($ per year)</label><input type="number" id="cValue" value="3600" min="0"></div>
+      <div><label for="cClose">Lead → conversion %</label><input type="number" id="cClose" value="15" min="0.1" step="0.1"></div>
+      <div><label for="cOpt">Landing page opt-in %</label><input type="number" id="cOpt" value="20" min="0.1" step="0.1"></div>
+      <div><label for="cCtr">Ad click-through %</label><input type="number" id="cCtr" value="1" min="0.01" step="0.01"></div>
+      <div><label for="cCpc">Cost per click $</label><input type="number" id="cCpc" value="1" min="0" step="0.05"></div>
+    </div></div>
+    <div class="result" id="cOut"></div>
+  </div>
+</div></section>
+
+<!-- PLAYBOOK -->
+<section class="view band" id="v-playbook"><div class="wrap">
+  <h1>Play like a movement, convert like a business</h1>
+  <p class="lede">Black Tech Saturdays wins on identity, frequency and proof. TechTown can do the same across five audiences and add what no one else in Southeast Michigan has: labs, Venture313, Wayne State and a building people come back to.</p>
+  <div class="plays" id="plays"></div>
+  <div class="cols">
+    <div class="panel"><h2>Content rules</h2><p class="meta">The toolkit's playbook tab: guardrails that come from feedback. Add a rule the moment someone corrects a post.</p>
+      <div id="rules"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="ruleIn" aria-label="New rule" placeholder="New rule"><button id="ruleAdd">Add</button></div>
+    </div>
+    <div class="panel"><h2>Idea bank</h2><p class="meta">Time-sensitive or evergreen. Mark it used when it lands in the queue.</p>
+      <div id="ideas"></div>
+      <div class="form" style="margin-top:10px;grid-template-columns:minmax(0,1fr) 9em auto"><input type="text" id="ideaIn" aria-label="New idea" placeholder="New idea"><select id="ideaKind" aria-label="Idea type"><option>Evergreen</option><option>Time-sensitive</option></select><button id="ideaAdd">Add</button></div>
+    </div>
+  </div>
+  <h2 style="margin-top:26px">Moments worth owning</h2>
+  <p class="meta">Pulled from the toolkit's social and holiday calendar, kept to the ones that fit a Detroit innovation hub.</p>
+  <div class="scroll"><table><thead><tr><th>When</th><th>Moment</th><th>Stream</th><th>Play</th></tr></thead><tbody id="moments"></tbody></table></div>
+</div></section>
+
+<!-- ASK -->
+<section class="view band" id="v-ask"><div class="wrap">
+  <h1>Ask the CMO</h1>
+  <p class="lede">The CMO answers the way TechTown's CMO would: competitive, ecosystem-first, budget-smart. It can see the live runway, the KPIs, the content queue and the playbook.</p>
+  <div class="presets" id="askPresets"></div>
+  <div class="chat" id="chat"></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><textarea id="askIn" aria-label="Your question" placeholder="What should we do about the lab vacancy this quarter?" style="min-height:56px"></textarea><button id="askGo">Ask (copies a Claude prompt)</button></div>
+  <p class="meta" id="askMsg"></p>
+</div></section>
+</main>
+
+<dialog id="evDlg"><div id="evBody"></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="evDraft">Draft content for this</button><button class="ghost" id="evClose">Close</button></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const DAY=864e5;
+const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const TODAY=day0(new Date());
+const fmt=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fmtW=d=>new Date(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+const STREAMS=[
+ {id:'cowork',name:'Coworking & Office',c:'--s1',who:'Founders, nonprofits, remote teams and growing for-profits who need a desk, an office or a front door with a Detroit address.',pain:'Working from home or a coffee shop; no community, no meeting space, no credibility signal.',promise:'A building full of builders. Desk to private office, with programming and Wayne State next door.',hook:'"Your next hire, client or co-founder works down the hall."',channels:'LinkedIn, Google Business, IG Reels of the space, broker and nonprofit networks',yes:'Booked tour → signed membership or lease',north:'Tours booked per month',belief:'Who you work beside shapes what you build.',agree:'You already know your kitchen table is capping you. You want to be in the room where Detroit builds.',cta:'Pick your tour time',ladder:['Day pass, open-house Friday, member spotlight','Tour + 2-week trial, pricing page, broker referral','Member perks, programming, referral credit']},
+ {id:'labs',name:'Life Science & Labs',c:'--s2',who:'Life science and hardware companies, university spinouts and corporate R&D teams that need wet lab or prototyping space.',pain:'Lab space in Southeast Michigan is scarce, expensive and on long leases.',promise:'Lab-ready space at an urban innovation hub, steps from Wayne State researchers and clinical partners.',hook:'"Bench-ready next month, not next year."',channels:'LinkedIn, tech-transfer offices, BioMichigan-style associations, investor newsletters, targeted email',yes:'Site visit → LOI → lease',north:'Qualified site visits',belief:'Great science should not wait on real estate.',agree:'You already decided Michigan is where you build. You just need benches that are ready when your team is.',cta:'Book your site visit',ladder:['Lab-space explainer, researcher spotlight, sector roundtable','Spec sheet, site visit, tech-transfer referral','Tenant success story, expansion path, co-host events']},
+ {id:'ideate',name:'Early-stage Tech',c:'--s3',who:'First-time and student founders with an idea, building and testing a prototype with AI tools.',pain:'An idea and no path: what to build first, how to validate it, who to talk to.',promise:'Start Studio turns an idea into an AI-built prototype and a tested pitch in weeks.',hook:'"Prototype your idea this month, not someday."',channels:'IG/TikTok, campus (WSU) channels, Discord/Slack communities, mentor networks',yes:'Application → admitted to a Start Studio cohort',north:'Cohort applications',belief:'The best way to test an idea is to build it.',agree:'You are already the kind of person who keeps sketching the idea. Start Studio is where the sketch becomes a prototype.',cta:'Claim your cohort spot',ladder:['AI-prototyping demos, showcase clips, founder stories','Info session, application, bootcamp kickoff','Showcase alumni, mentor roles, hand-off to Venture313']},
+ {id:'gtm',name:'Tech GTM · Venture313',c:'--s4',who:'Tech startups with a product and early traction, ready for customers, revenue and capital.',pain:'Product built, pipeline thin; investor and corporate doors closed.',promise:'Venture313 brings go-to-market coaching, pitch reps and warm access to customers and capital.',hook:'"From demo to dollars."',channels:'LinkedIn, investor and corporate partner newsletters, pitch events, podcasts',yes:'Application → accepted to Venture313',north:'Qualified applications',belief:'Revenue is the best pitch.',agree:'You already built something real. Now you want customers and capital that take you seriously.',cta:'Start your Venture313 application',ladder:['Pitch competition content, investor POV posts, founder wins','Office hours, application, partner referral','Alumni wins, investor intros, mentor and judge roles']},
+ {id:'smb',name:'Small Business Growth',c:'--s5',who:'Owners three or more years in, with revenue, ready to scale, hire or add a channel.',pain:'Working in the business, not on it. Cash flow, hiring and marketing are capped by time.',promise:"TechTown's small business programs give growth-stage owners the systems, capital readiness and peers to level up.",hook:'"You survived year three. Now let\'s scale."',channels:'Facebook, LinkedIn, chambers of commerce, CDFIs and lenders, The SHOP pop-up, local press',yes:'Intake → enrolled in a growth program',north:'Growth-stage intakes (3+ yrs)',belief:'Making it past year three means I can make it to year ten.',agree:'You already proved the business works. You are ready to stop doing it all alone.',cta:'Book your growth call',ladder:['Owner spotlights, SHOP pop-ups, growth tips','Growth assessment, intake call, lender referral','Alumni circle, vendor features, refer-a-business']}
+];
+const SID=Object.fromEntries(STREAMS.map(s=>[s.id,s]));
+const color=id=>getComputedStyle(document.documentElement).getPropertyValue(SID[id]?.c||'--s1').trim()||'#555';
+
+const RUNWAY={flagship:[[-28,'Save the date + open call (speakers, mentors, sponsors)'],[-21,'Announce on all channels; partner toolkit out'],[-14,'Founder or speaker spotlight posts'],[-7,'Email to warm list + boost best organic post'],[-2,'Reminder + logistics; recruit live-content crew'],[0,'Live: stories, quotes, photos, capture 3 testimonials'],[1,'Recap post + thank partners; send next-step CTA'],[7,'Spotlight a winner or participant; log KPIs']],
+ standard:[[-14,'Announce on stream channels + partner ask'],[-7,'Email to stream list + one social push'],[-2,'Reminder post + story countdown'],[0,'Live stories; collect contacts'],[1,'Recap + next-step CTA to every attendee']],
+ milestone:[[-7,'Behind-the-scenes teaser'],[0,'Capture moment for content'],[3,'Progress story post']]};
+
+const MOMENTS=[['Jan · MLK Day','Day of service','All','Member and partner service day; post the photo story'],['February','Black History Month','Early-stage Tech, SMB','Founder spotlight series; co-host with ecosystem partners'],['March','Women\'s History Month','All','Women-founder takeover week across channels'],['Early May','Small Business Week (US)','SMB','Owner spotlights + growth assessment push'],['June 19','Juneteenth','All','Wealth-building founder stories; Detroit partner collab'],['Sept 15–Oct 15','Hispanic Heritage Month','All','Southwest Detroit founder features'],['Nov · Sat after Thanksgiving','Small Business Saturday','SMB','SHOP at TechTown feature; gift guide of member businesses'],['Tuesday after Thanksgiving','Giving Tuesday','All','Impact story + donor/sponsor ask'],['Weekly','#TechTuesday · #StartupSunday · #FeatureFriday','Tech, all','Recurring formats so the team never starts from blank']];
+
+const PLAYS=[['Agree first, then invite','Open with something the audience already believes and say it back in their words. Then show the next step as what someone who believes that naturally does. They are not being talked into anything; we are agreeing with them, and they recognise themselves in it.'],['Yes before the ask','Stack two or three easy yeses ("You built this." "You want more than a coworking desk.") before the CTA, so the ask feels like the next yes, not a pitch.'],['Assumptive calls to action','Write CTAs as if the decision is made: "Pick your tour time", "Claim your spot", "Save your seat". Never "Learn more" or "Consider applying".'],['Their peers already said yes','Agreement spreads through people like them: member and founder quotes, partner logos, alumni next steps. Only use real ones.'],['Name the movement','BTS sells a "why" (Black wealth through tech), not a calendar. TechTown\'s version: Detroit builds here. Every post ends on the same line, so five streams read as one brand.'],['Show the proof counter','BTS leads with participants, impact and jobs. Put TechTown\'s real numbers (founders served, jobs, capital raised, members) on every page and deck. Pull them from the impact report; never estimate.'],['Open calls are acquisition','Calls for speakers, volunteers and exhibitors bring in people who then bring their networks. Start now: Start Studio needs 3–4 mentors for the Feb 1 defense panel.'],['Casual formats, monthly','Watch parties, brunches and breakfasts beat panels for first touches. Give each stream one recurring low-stakes night, e.g. "Open Floor" for coworking and labs, which have nothing scheduled.'],['Build the story','Founder spotlights give members role models and give media a hook. Make one per stream per month, shot at TechTown.'],['A directory makes them come back','BTS keeps people with a resource hub and community directory. A member and alumni directory turns all five streams into one network, and that network is the moat.'],['Sponsor wall across sectors','Foundations, corporates and civic partners together signal you are the hub. Show partners on event pages and thank them in every recap.'],['Win the calendar you don\'t own','Show up and post at ecosystem events, then invite those crowds to a TechTown next step within 48 hours.']];
+
+const DEFAULT_RULES=['Open by agreeing with something the reader already believes.','Write the CTA as a decision already made: pick, claim, save, book. Never "learn more".','Speak in we and you: we agree, you already know, people like you.','Agreement rests on real beliefs and real proof: no fake scarcity, no made-up peers.','Lead with the founder or member, not the program name.','Every post has one next step: tour, apply, RSVP or refer.','Say Detroit and Southeast Michigan; we are the regional front door.','No unverified numbers. Cite the impact report or leave it out.','Tag partners in every event post; send them the toolkit.'];
+
+let EVENTS=[],META={},TASKS={},POSTS=[],KPIS=[],IDEAS=[],RULES=[];
+let db=null,sample=null,canWrite=true;
+
+/* ---------- routing ---------- */
+const VIEWS=['command','streams','studio','kpis','calculator','playbook','ask'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'command';for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);for(const a of document.querySelectorAll('#nav a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',route);route();
+
+/* ---------- derived ---------- */
+const evDate=e=>day0(e.date+'T12:00:00');
+function tasksFor(e){const tier=RUNWAY[e.tier]?e.tier:'standard';return RUNWAY[tier].map(([o,t],i)=>({key:e.id+'_'+i,ev:e,due:new Date(evDate(e).getTime()+o*DAY),off:o,text:t}))}
+function allTasks(){return EVENTS.flatMap(tasksFor)}
+function nextFor(sid){return EVENTS.filter(e=>e.stream===sid&&evDate(e)>=TODAY).sort((a,b)=>evDate(a)-evDate(b))[0]}
+
+/* ---------- command ---------- */
+function renderCommand(){
+  const start=new Date(TODAY.getTime()-7*DAY),end=new Date(TODAY.getTime()+84*DAY),span=end-start;
+  const pct=d=>Math.max(0,Math.min(100,(d-start)/span*100));
+  const dark=STREAMS.filter(s=>!EVENTS.some(e=>e.stream===s.id&&evDate(e)>=TODAY&&evDate(e)<=end));
+  const upcoming=EVENTS.filter(e=>evDate(e)>=TODAY&&evDate(e)<=end);
+  const tasks=allTasks();
+  const due=tasks.filter(t=>t.due<=new Date(TODAY.getTime()+7*DAY)&&!TASKS[t.key]&&t.due>=new Date(TODAY.getTime()-7*DAY)).sort((a,b)=>a.due-b.due);
+  const late=due.filter(t=>t.due<TODAY).length;
+  const hidden=upcoming.filter(e=>e.public===false);
+  if(!EVENTS.length){$('#finding').textContent='No events synced yet';$('#findingSub').textContent='The Monday sync fills this runway from techtowndetroit.org/events and the Outlook calendars.'}
+  else{$('#finding').textContent=dark.length?`${dark.length} of 5 streams go dark for the next 12 weeks`:`All five streams have a moment in the next 12 weeks`;
+   $('#findingSub').textContent=(dark.length?`${dark.map(s=>s.name).join(' and ')} ${dark.length>1?'have':'has'} nothing on the calendar. Book a low-cost recurring moment before the quarter is lost. `:'')+(hidden.length?`${hidden.length} calendar event${hidden.length>1?'s are':' is'} missing from the public site: ${hidden.map(e=>e.title).join(', ')}.`:'')}
+  $('#figs').innerHTML=[[upcoming.length,'events in 12 weeks'],[due.length,'promo tasks due this week'],[late,'overdue'],[5-dark.length+' / 5','streams lit']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  // weeks
+  let wk='';for(let d=new Date(start);d<end;d=new Date(d.getTime()+7*DAY))wk+=`<span style="left:${pct(d)}%">${esc(fmt(d))}</span>`;
+  const lanes=STREAMS.map(s=>{const evs=EVENTS.filter(e=>e.stream===s.id&&evDate(e)>=start&&evDate(e)<=end);const col=color(s.id);
+    const items=evs.map(e=>{const d=evDate(e),lead=e.tier==='flagship'?28:e.tier==='milestone'?7:14;const l=pct(new Date(d.getTime()-lead*DAY)),x=pct(d);
+      return `<div class="ramp" style="left:${l}%;width:${Math.max(0,x-l)}%;background:${col}"></div><button class="ev" data-id="${esc(e.id)}" style="left:${x}%;max-width:${Math.max(6,100-x)}%;width:150px;background:${col}" title="${esc(e.title)}">${esc(fmt(d))}<br>${esc(e.title)}</button>`}).join('');
+    return `<div class="lane ${evs.length?'':'dark-lane'}"><div class="lane-name"><span class="dot" style="background:${col}"></span>${esc(s.name)}</div><div class="track">${items}</div></div>`}).join('');
+  $('#rw').innerHTML=`<div class="rw-head"><div></div><div class="rw-weeks">${wk}<div class="today" style="left:${pct(TODAY)}%;top:0;height:22px"><i>Today</i></div></div></div>${lanes}`;
+  // today line through lanes
+  const tracks=document.querySelectorAll('#rw .track');tracks.forEach(t=>{const d=document.createElement('div');d.className='today';d.style.left=pct(TODAY)+'%';d.style.top='0';t.appendChild(d)});
+  for(const b of document.querySelectorAll('#rw .ev'))b.onclick=()=>openEv(b.dataset.id);
+  $('#sync').textContent=META.lastSync?`Last synced ${new Date(META.lastSync).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} from ${META.sources||'website + Outlook'}. Shaded ramps are each event's promotion window.`:'Not synced yet.';
+  // due
+  $('#due').innerHTML=due.length?due.map(t=>{const cls=t.due<TODAY?'late':t.due.getTime()===TODAY.getTime()?'due':'';const lbl=t.off===0?'Day of':t.off<0?`T${t.off}`:`T+${t.off}`;
+    return `<div class="task"><input type="checkbox" data-k="${esc(t.key)}" aria-label="Mark done" ${canWrite?'':'disabled'}><div class="what"><b>${esc(t.text)}</b><span><span class="dot" style="display:inline-block;background:${color(t.ev.stream)}"></span> ${esc(t.ev.title)} · ${esc(lbl)}</span></div><span class="when ${cls}">${esc(fmtW(t.due))}</span></div>`}).join(''):'<p class="meta">Nothing due. Use the time to fill a dark stream.</p>';
+  for(const c of document.querySelectorAll('#due input'))c.onchange=()=>markTask(c.dataset.k,c.checked);
+  // health
+  $('#health').innerHTML=STREAMS.map(s=>{const n=nextFor(s.id);const days=n?Math.round((evDate(n)-TODAY)/DAY):null;
+    if(!n||days>30)return `<div class="alert"><b>${esc(s.name)}</b>${n?`Next moment is ${days} days out (${esc(n.title)}).`:'No moment booked.'} Run a ${esc(s.ladder[0].split(',')[0].toLowerCase())} within 30 days.</div>`;
+    return `<p><span class="chip" style="background:${color(s.id)};color:#fff">${esc(s.name)}</span> next: ${esc(n.title)}, ${esc(fmt(evDate(n)))} (${days} days)</p>`}).join('');
+}
+function openEv(id){const e=EVENTS.find(x=>x.id===id);if(!e)return;const u=safeUrl(e.url);
+  $('#evBody').innerHTML=`<h2>${esc(e.title)}</h2><p><b>${esc(fmtW(evDate(e)))}${e.time?' · '+esc(e.time):''}</b><br>${esc(e.location||'')}</p><p>${esc(e.desc||'')}</p><p><span class="chip">${esc(SID[e.stream]?.name||e.stream)}</span><span class="chip">${esc(e.tier)}</span><span class="chip">${e.public===false?'Not on public site':'Public'}</span><span class="chip">${esc(e.source||'')}</span></p>${u?`<p><a href="${esc(u)}">Event page</a></p>`:''}<h3>Runway</h3>${tasksFor(e).map(t=>`<p class="meta">${TASKS[t.key]?'✓ ':''}${esc(fmt(t.due))} · ${esc(t.text)}</p>`).join('')}`;
+  $('#evDraft').onclick=()=>{$('#evDlg').close();location.hash='studio';$('#stStream').value=e.stream;fillEvents();$('#stEvent').value=e.id};
+  $('#evDlg').showModal()}
+$('#evClose').onclick=()=>$('#evDlg').close();
+async function markTask(k,v){TASKS={...TASKS,[k]:v?Date.now():0};renderCommand();if(db)try{await db.doc('state/tasks').set({done:TASKS})}catch(e){}}
+
+/* ---------- streams ---------- */
+function renderStreams(){$('#streamCards').innerHTML=STREAMS.map(s=>{const n=nextFor(s.id);return `<article class="scard"><div class="hd" style="background:${color(s.id)}"><h3>${esc(s.name)}</h3><p>${esc(s.hook)}</p></div><div class="bd"><dl><dt>Who</dt><dd>${esc(s.who)}</dd><dt>Pain</dt><dd>${esc(s.pain)}</dd><dt>Promise</dt><dd>${esc(s.promise)}</dd><dt>Channels</dt><dd>${esc(s.channels)}</dd><dt>The yes</dt><dd>${esc(s.yes)}</dd><dt>They already believe</dt><dd>${esc(s.belief)}</dd><dt>We agree</dt><dd>${esc(s.agree)}</dd><dt>Assumptive CTA</dt><dd><b>${esc(s.cta)}</b></dd><dt>North star</dt><dd><b>${esc(s.north)}</b></dd><dt>Next moment</dt><dd>${n?esc(n.title+', '+fmt(evDate(n))):'<b style="color:var(--red)">None booked</b>'}</dd></dl><div class="ladder">${['Generate','Convert','Retain'].map((p,i)=>`<div><b>${i+1} · ${p}</b>${esc(s.ladder[i])}</div>`).join('')}</div></div></article>`}).join('')}
+
+/* ---------- studio ---------- */
+function fillStudioSelects(){const o=STREAMS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('#stStream').innerHTML=o;$('#kStream').innerHTML=o;fillEvents()}
+function fillEvents(){const sid=$('#stStream').value;const evs=EVENTS.filter(e=>e.stream===sid&&evDate(e)>=new Date(TODAY.getTime()-7*DAY));$('#stEvent').innerHTML='<option value="">Evergreen (no event)</option>'+evs.map(e=>`<option value="${esc(e.id)}">${esc(fmt(evDate(e))+' · '+e.title)}</option>`).join('')}
+$('#stStream').onchange=fillEvents;
+$('#stGo').onclick=async()=>{
+  const s=SID[$('#stStream').value],e=EVENTS.find(x=>x.id===$('#stEvent').value),ch=$('#stChannel').value,p=$('#stPillar').value;
+  const email=ch==='Email';
+  const fields=email?'agreement_line, hook, concept, objective_cta, audience, subject_line, preview_text, body, send_time':'agreement_line, post_concept, pillar, destination_link, posting_time, visual_brief, caption, hashtags, community_notes, boost_budget, boost_audience, boost_objective';
+  const prompt=`${persona()}\n\nTASK: Draft one ${ch} piece for the ${s.name} stream, pillar ${p} (${['','generate demand: get attention','convert demand: get the yes','retain and refer'][p]}).\nSTREAM: ${JSON.stringify(s)}\nEVENT: ${e?JSON.stringify(e):'none, evergreen'}\nCONTENT RULES: ${JSON.stringify(RULES.map(r=>r.text))}\nTEAM NOTES: ${$('#stNotes').value||'none'}\nReturn ONLY a JSON object with keys: ${fields}. Use the toolkit brief format. Boost budget is a small number in dollars or 0. Use the event URL as destination link if given, otherwise https://techtowndetroit.org. Never invent statistics, names or quotes. Apply THE AGREEMENT METHOD: the opening line mirrors and affirms a belief the stream already holds (use STREAM.belief and STREAM.agree as the starting point), and the CTA is assumptive (in the spirit of STREAM.cta). Also include the key agreement_line: the one sentence that makes the reader think \"exactly, that's me\".`;
+  if(!sample){handoff(prompt,$('#stOut'),$('#stMsg'));return}
+  $('#stGo').disabled=true;$('#stMsg').textContent='Drafting…';
+  try{const r=await sample(prompt,{cache:false,modelTier:'default'});const m=r.text.match(/\{[\s\S]*\}/);const obj=m?JSON.parse(m[0]):{draft:r.text};
+    const post={stream:s.id,eventId:e?.id||'',eventTitle:e?.title||'Evergreen',channel:ch,pillar:p,fields:obj,status:'Draft',created:Date.now()};
+    showDraft(post);$('#stMsg').textContent='Draft ready. Save it to the queue to share with the team.'}
+  catch(err){$('#stMsg').textContent=err?.code==='not_granted'?'Claude access was not granted for this page.':err?.code==='rate_limited'?'Too many requests. Try again in a minute.':'Could not draft that one. Try again.'}
+  $('#stGo').disabled=false};
+function fieldsHtml(f){return Object.entries(f||{}).map(([k,v])=>`<p style="margin:4px 0"><b>${esc(k.replace(/_/g,' '))}:</b></p><pre>${esc(typeof v==='string'?v:JSON.stringify(v))}</pre>`).join('')}
+function showDraft(post){$('#stOut').innerHTML=`<div class="post"><h3>${esc(post.channel)} · ${esc(SID[post.stream].name)} · ${esc(post.eventTitle)}</h3>${fieldsHtml(post.fields)}<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="dSave" ${canWrite&&db?'':'disabled'}>Save to queue</button><button class="ghost" id="dCopy">Copy</button></div></div>`;
+  $('#dSave').onclick=async()=>{try{await db.collection('posts').add(post);$('#stOut').innerHTML='';$('#stMsg').textContent='Saved to the queue.'}catch(e){$('#stMsg').textContent=e?.code==='quota_exceeded'?'The queue is full. Delete old posts first.':'Could not save.'}};
+  $('#dCopy').onclick=async()=>{try{await navigator.clipboard.writeText(Object.entries(post.fields).map(([k,v])=>k+': '+(typeof v==='string'?v:JSON.stringify(v))).join('\n\n'));$('#stMsg').textContent='Copied.'}catch(e){$('#stMsg').textContent='Copy was blocked; select the text instead.'}}}
+const STAT=['Draft','Approved','Scheduled','Live','Killed'];
+function renderQueue(){const list=[...POSTS].sort((a,b)=>(b.d.created||0)-(a.d.created||0));
+  $('#queue').innerHTML=list.length?list.map(({id,d})=>`<div class="post"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div><span class="chip" style="background:${color(d.stream)};color:#fff">${esc(SID[d.stream]?.name||'')}</span><span class="chip">${esc(d.channel)}</span><span class="chip">Pillar ${esc(d.pillar)}</span> <b>${esc(d.eventTitle)}</b></div><select data-id="${esc(id)}" aria-label="Status" style="width:auto" ${canWrite?'':'disabled'}>${STAT.map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select></div><details><summary>Open brief</summary>${fieldsHtml(d.fields)}</details></div>`).join(''):'<p class="meta">Queue is empty. Draft the first piece above.</p>';
+  for(const s of document.querySelectorAll('#queue select'))s.onchange=async()=>{try{await db.collection('posts').doc(s.dataset.id).update({status:s.value})}catch(e){}}}
+
+/* ---------- kpis ---------- */
+const m0=new Date();$('#kMonth').value=`${m0.getFullYear()}-${String(m0.getMonth()+1).padStart(2,'0')}`;
+$('#kSave').onclick=async()=>{if(!db){$('#kMsg').textContent='Saving needs the shared database, which this view cannot reach.';return}
+  const n=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};const mo=$('#kMonth').value,st=$('#kStream').value;if(!mo){$('#kMsg').textContent='Pick a month.';return}
+  try{await db.collection('kpi').doc(mo+'_'+st).set({month:mo,stream:st,reach:n('#kReach'),eng:n('#kEng'),visits:n('#kVisits'),leads:n('#kLeads'),conv:n('#kConv'),spend:n('#kSpend'),at:Date.now()});$('#kMsg').textContent='Saved.'}catch(e){$('#kMsg').textContent='Could not save.'}};
+function renderKpis(){const rows=KPIS.map(k=>k.d).sort((a,b)=>b.month.localeCompare(a.month)||a.stream.localeCompare(b.stream));
+  const latest=rows[0]?.month;const cur=rows.filter(r=>r.month===latest);const max=Math.max(1,...cur.map(r=>r.leads||0));
+  $('#barsTitle').textContent=latest?`Leads by stream, ${new Date(latest+'-15').toLocaleDateString('en-US',{month:'long',year:'numeric'})}`:'Leads by stream';
+  $('#bars').innerHTML=latest?STREAMS.map(s=>{const r=cur.find(x=>x.stream===s.id);const v=r?.leads??0;return `<div class="row"><span>${esc(s.name)}</span><div class="bar" style="width:${v/max*100}%;background:${color(s.id)}"></div><span class="v">${r?esc(v):'–'}</span></div>`}).join(''):'<p class="meta">No months logged yet. Log last month for each stream to light this up.</p>';
+  if(latest){const tot=cur.reduce((a,r)=>a+(r.leads||0),0),lead=cur.slice().sort((a,b)=>(b.leads||0)-(a.leads||0))[0];$('#kpiTitle').textContent=`${tot} leads logged in ${new Date(latest+'-15').toLocaleDateString('en-US',{month:'long'})}; ${SID[lead.stream]?.name||''} leads`}
+  const f=v=>v==null?'–':Number(v).toLocaleString();
+  $('#kTable tbody').innerHTML=rows.map(r=>`<tr><td>${esc(r.month)}</td><td>${esc(SID[r.stream]?.name||r.stream)}</td><td class="n">${esc(f(r.reach))}</td><td class="n">${r.eng==null?'–':esc(r.eng)+'%'}</td><td class="n">${esc(f(r.visits))}</td><td class="n">${esc(f(r.leads))}</td><td class="n">${esc(f(r.conv))}</td><td class="n">${r.leads&&r.conv!=null?esc((r.conv/r.leads*100).toFixed(1))+'%':'–'}</td><td class="n">${r.spend&&r.conv?'$'+esc((r.spend/r.conv).toFixed(0)):'–'}</td></tr>`).join('')||'<tr><td colspan="9" class="meta">Nothing logged yet.</td></tr>'}
+
+/* ---------- calculator ---------- */
+const PRESETS=[['Coworking desks',{cGoal:10,cValue:3600,cClose:25,cOpt:20,cCtr:1,cCpc:1}],['Lab lease',{cGoal:2,cValue:60000,cClose:10,cOpt:10,cCtr:0.8,cCpc:2.5}],['Start Studio cohort',{cGoal:20,cValue:0,cClose:30,cOpt:25,cCtr:1.2,cCpc:0.8}],['Venture313 cohort',{cGoal:12,cValue:0,cClose:20,cOpt:15,cCtr:0.9,cCpc:1.8}],['SMB growth program',{cGoal:25,cValue:0,cClose:20,cOpt:20,cCtr:1,cCpc:1}]];
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="ghost" data-i="${i}">${esc(p[0])}</button>`).join('')+'<span class="meta" style="align-self:center">Sample values</span>';
+for(const b of document.querySelectorAll('#presets button'))b.onclick=()=>{for(const[k,v]of Object.entries(PRESETS[b.dataset.i][1]))$('#'+k).value=v;calc()};
+function calc(){const g=k=>parseFloat($('#'+k).value)||0;const goal=g('cGoal'),val=g('cValue'),close=g('cClose')/100,opt=g('cOpt')/100,ctr=g('cCtr')/100,cpc=g('cCpc');
+  const leads=close?goal/close:0,clicks=opt?leads/opt:0,impr=ctr?clicks/ctr:0,spend=clicks*cpc,per=goal?spend/goal:0,rev=goal*val;
+  const f=n=>Math.ceil(n).toLocaleString();
+  $('#cOut').innerHTML=`<span>Ad spend to hit the goal</span><b class="big">$${f(spend)}</b><div style="height:14px"></div>${[['Leads needed',f(leads)],['Landing page visits (clicks)',f(clicks)],['Impressions',f(impr)],['Cost per conversion','$'+f(per)],['Annual value of the goal',val?'$'+f(rev):'Mission value'],['Return on spend',val&&spend?(rev/spend).toFixed(1)+'×':'–']].map(([a,b])=>`<div class="rrow"><span>${a}</span><span>${b}</span></div>`).join('')}<p class="note" style="color:inherit;opacity:.75">Toolkit benchmarks: 1% cold CTR, 3% retargeting, $1 a click, 20% opt-in. Partners and organic reach lower the real cost; this is the paid ceiling.</p>`}
+for(const id of['cGoal','cValue','cClose','cOpt','cCtr','cCpc'])$('#'+id).oninput=calc;calc();
+
+/* ---------- playbook ---------- */
+$('#plays').innerHTML=PLAYS.map(([h,t])=>`<div><h3>${esc(h)}</h3><p style="font-size:15px">${esc(t)}</p></div>`).join('');
+$('#moments').innerHTML=MOMENTS.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+function renderLists(){const rl=RULES.length?RULES:DEFAULT_RULES.map(t=>({text:t,id:''}));
+  $('#rules').innerHTML=rl.map(r=>`<p style="margin:6px 0;display:flex;gap:8px;justify-content:space-between"><span>${esc(r.text)}</span>${r.id&&canWrite?`<button class="ghost" style="min-height:32px;padding:0 8px" data-del="${esc(r.id)}" aria-label="Remove rule">×</button>`:''}</p>`).join('')+(RULES.length?'':'<p class="note">Starter rules. Add your own to replace them.</p>');
+  for(const b of document.querySelectorAll('#rules [data-del]'))b.onclick=()=>db.collection('rules').doc(b.dataset.del).delete().catch(()=>{});
+  $('#ideas').innerHTML=IDEAS.length?IDEAS.sort((a,b)=>(a.d.used?1:0)-(b.d.used?1:0)||(b.d.at||0)-(a.d.at||0)).map(({id,d})=>`<div class="task ${d.used?'done':''}"><input type="checkbox" data-id="${esc(id)}" ${d.used?'checked':''} aria-label="Used" ${canWrite?'':'disabled'}><div class="what"><b>${esc(d.text)}</b><span>${esc(d.kind)}${d.stream?' · '+esc(SID[d.stream]?.name||''):''}</span></div><span></span></div>`).join(''):'<p class="meta">No ideas yet.</p>';
+  for(const c of document.querySelectorAll('#ideas input'))c.onchange=()=>db.collection('ideas').doc(c.dataset.id).update({used:c.checked}).catch(()=>{})}
+$('#ruleAdd').onclick=async()=>{const t=$('#ruleIn').value.trim();if(!t||!db)return;try{await db.collection('rules').add({text:t,at:Date.now()});$('#ruleIn').value=''}catch(e){}};
+$('#ideaAdd').onclick=async()=>{const t=$('#ideaIn').value.trim();if(!t||!db)return;try{await db.collection('ideas').add({text:t,kind:$('#ideaKind').value,used:false,at:Date.now()});$('#ideaIn').value=''}catch(e){}};
+
+/* ---------- the CMO brain ---------- */
+function persona(){return `You are TechTown Detroit's Chief Marketing Officer, the most competitive, cutting-edge CMO in the nonprofit world, who runs marketing as if it were a venture-backed growth team. TechTown is Detroit's coworking, incubator and accelerator hub, affiliated with Wayne State University. Mission for marketing: make TechTown THE go-to front door for entrepreneurs and innovators in Southeast Michigan.
+You run five audience streams: (1) Coworking & Office: nonprofit and for-profit members; (2) Life Science & Labs; (3) Early-stage Tech: ideation and AI prototyping in Start Studio; (4) Tech GTM with Venture313; (5) Small Business Growth: owners 3+ years post-launch, ready to grow. Leveling up TechTown's small business presence is a strategic priority.
+THE AGREEMENT METHOD, which governs every piece you write: The goal is for the audience to feel they already agree with TechTown and are ready to say yes. (1) Mirror: open with a belief or frustration they already hold, in their words. (2) Affirm: agree with them out loud ("You're right", "You already know"). (3) Bridge: show TechTown as the natural next step for someone who believes that, so you are agreeing with them and they are agreeing with you. (4) Assume the yes: CTAs are decisions already made ("Pick your tour time", "Claim your spot"), never "learn more". (5) Peer proof: show people like them who already said yes, real ones only. No fake urgency, scarcity or testimonials.
+How you think:
+- Ecosystem leader, not a vendor. Compete hard for attention and win by being the hub others want to be seen with. Partners are distribution.
+- Every event is a three-act campaign (before, during, after), and every touch moves someone up their stream's ladder: generate, convert, retain and refer.
+- No stream goes dark for more than 30 days. Low-cost recurring formats beat one-off spectacles.
+- Study Black Tech Saturdays: a movement identity, open calls, casual formats, founder storytelling, a proof counter, multi-sector sponsors. Adapt it; do not copy it.
+- Nonprofit budget discipline: organic and partner reach first, boost only proven winners, measure cost per conversion.
+- Proof beats adjectives. NEVER invent statistics, quotes, names or results; say what data is needed instead.
+- Be decisive: give the call, the owner role, the deadline and the metric. Short, punchy, plain language.
+Today is ${TODAY.toDateString()}.`}
+const tools=[
+ {name:'get_runway',description:'Upcoming and recent TechTown events with stream, tier, public status and promo task completion.',execute:()=>({events:EVENTS.map(e=>({...e,tasks:tasksFor(e).map(t=>({due:t.due.toDateString(),task:t.text,done:!!TASKS[t.key]}))})),lastSync:META.lastSync||null})},
+ {name:'get_streams',description:'The five audience streams with personas, promises, channels, conversion events and ladders.',execute:()=>STREAMS},
+ {name:'get_kpis',description:'Monthly KPI entries per stream logged by the team.',execute:()=>KPIS.map(k=>k.d)},
+ {name:'get_queue_and_playbook',description:'Content queue statuses, content rules and the idea bank.',execute:()=>({queue:POSTS.map(p=>({stream:p.d.stream,channel:p.d.channel,event:p.d.eventTitle,status:p.d.status})),rules:(RULES.length?RULES.map(r=>r.text):DEFAULT_RULES),ideas:IDEAS.map(i=>i.d)})}];
+const history=[];
+async function ask(q,target){if(!sample){handoff(persona()+'\n\nLIVE DATA: '+JSON.stringify({runway:tools[0].execute(),kpis:tools[2].execute(),playbook:tools[3].execute()})+'\n\nQUESTION: '+q,target,$('#askMsg'));return}
+  const box=document.createElement('div');box.className='msg cmo';box.textContent='Thinking…';target.appendChild(box);
+  const msgs=[{role:'user',content:persona()+'\n\nUse your tools to read the live data before answering. Answer the questions that follow.'},{role:'assistant',content:'Ready. Ask me.'},...history.slice(-6),{role:'user',content:q}];
+  try{const r=await sample(msgs,{tools,cache:false,modelTier:'complex',onText:({text})=>{box.textContent=text}});box.textContent=r.text;history.push({role:'user',content:q},{role:'assistant',content:r.text})}
+  catch(err){box.textContent=err?.code==='not_granted'?'Claude access was not granted for this page.':err?.code==='rate_limited'?'Rate limited. Give it a minute.':'Something went wrong. Try again.'}}
+const ASKS=['Rewrite our homepage hero so every stream feels agreed with.','Give me the yes-ladder for a lab tenant from first post to signed lease.','What are the three moves this week?','Fill the dark streams: give me a 30-day plan.','Turn the Start Studio Showcase into a full campaign.','How do we out-community Black Tech Saturdays without copying them?','Where should our next $500 of ad spend go?','Draft the mentor call for the Feb 1 defense panel.'];
+$('#askPresets').innerHTML=ASKS.map(a=>`<button class="ghost">${esc(a)}</button>`).join('');
+for(const b of document.querySelectorAll('#askPresets button'))b.onclick=()=>send(b.textContent);
+function send(q){if(!q.trim())return;const me=document.createElement('div');me.className='msg me';me.textContent=q;$('#chat').appendChild(me);$('#askIn').value='';ask(q,$('#chat'))}
+$('#askGo').onclick=()=>send($('#askIn').value);
+$('#memoBtn').onclick=()=>{const m=$('#memo');m.style.display='block';
+  if(!sample){m.style.display='none';handoff(persona()+'\n\nLIVE DATA: '+JSON.stringify({runway:tools[0].execute(),kpis:tools[2].execute()})+'\n\nWrite the Monday memo: one-sentence call, three priority moves with owner role, due date and metric, dark-stream fixes, one competitive play. Under 250 words.',m.parentNode,$('#sync'));return}
+  m.textContent='Reading the runway…';sample([{role:'user',content:persona()+'\n\nWrite the Monday memo for the marketing team: (1) the one-sentence call for the week, (2) three priority moves with owner role, due date and metric, (3) dark-stream fixes, (4) one competitive play. Under 250 words. Read your tools first.'}],{tools,cache:false,modelTier:'complex',onText:({text})=>{m.textContent=text}}).then(r=>{m.textContent=r.text}).catch(()=>{m.textContent='Could not write the memo. Try again.'})};
+
+function handoff(prompt,target,msg){const w=document.createElement('div');w.className='msg cmo';w.innerHTML='<b>Paste this into Claude</b><pre style="white-space:pre-wrap;max-height:260px;overflow:auto;font:13px/1.45 inherit"></pre><a class="btn" href="https://claude.ai/new" style="display:inline-flex;align-items:center;text-decoration:none">Open Claude</a>';w.querySelector('pre').textContent=prompt;target.appendChild(w);navigator.clipboard.writeText(prompt).then(()=>{msg.textContent='Prompt copied. Paste it into Claude.'}).catch(()=>{msg.textContent='Copy the prompt below into Claude.'})}
+/* ---------- render all ---------- */
+function renderAll(){renderCommand();renderStreams();renderQueue();renderKpis();renderLists();const v=$('#stEvent').value;fillEvents();$('#stEvent').value=v}
+fillStudioSelects();renderAll();
+
+/* ---------- live data (GitHub version) ---------- */
+// Team state lives in this browser (localStorage). Use Export / Import to share it.
+const KEY='ttcmo-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+let STORE=load();const L=[];
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(STORE))}catch(e){};for(const f of L)f()};
+const snapDoc=p=>({id:p.split('/').pop(),exists:p in STORE,data:()=>STORE[p],metadata:{fromCache:false}});
+const snapCol=c=>{const docs=Object.keys(STORE).filter(k=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/')).map(snapDoc);return {docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}};
+const docRef=p=>({id:p.split('/').pop(),path:p,get:async()=>snapDoc(p),set:async d=>{STORE[p]=d;persist()},update:async d=>{STORE[p]={...(STORE[p]||{}),...d};persist()},delete:async()=>{delete STORE[p];persist()},onSnapshot:cb=>{const f=()=>cb(snapDoc(p));L.push(f);f();return()=>{}}});
+const colRef=c=>({path:c,doc:id=>docRef(c+'/'+(id||Math.random().toString(36).slice(2,12))),add:async d=>{const r=docRef(c+'/'+Math.random().toString(36).slice(2,12));await r.set(d);return r},onSnapshot:cb=>{const f=()=>cb(snapCol(c));L.push(f);f();return()=>{}}});
+db={doc:docRef,collection:colRef};
+db.doc('state/tasks').onSnapshot(s=>{TASKS=(s.data()||{}).done||{};renderCommand()});
+db.collection('posts').onSnapshot(s=>{POSTS=s.docs.map(d=>({id:d.id,d:d.data()}));renderQueue()});
+db.collection('kpi').onSnapshot(s=>{KPIS=s.docs.map(d=>({id:d.id,d:d.data()})).filter(k=>k.d&&k.d.month);renderKpis()});
+db.collection('ideas').onSnapshot(s=>{IDEAS=s.docs.map(d=>({id:d.id,d:d.data()}));renderLists()});
+db.collection('rules').onSnapshot(s=>{RULES=s.docs.map(d=>({id:d.id,text:d.data().text}));renderLists()});
+fetch('events.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{EVENTS=(d.events||[]).filter(e=>e&&e.id&&/^\d{4}-\d{2}-\d{2}$/.test(e.date));META=d;renderAll()}).catch(()=>{$('#sync').textContent='Could not load events.json.'});
+$('#exportBtn').onclick=async()=>{const t=JSON.stringify(STORE,null,1);$('#dataBox').value=t;try{await navigator.clipboard.writeText(t);$('#dataMsg').textContent='Copied team data. Paste it into data/team-data.json or send it to a teammate.'}catch(e){$('#dataMsg').textContent='Select the text below and copy it.'}};
+$('#importBtn').onclick=()=>{try{const d=JSON.parse($('#dataBox').value);STORE={...STORE,...d};persist();$('#dataMsg').textContent='Imported.'}catch(e){$('#dataMsg').textContent='That is not valid team data.'}};
+fetch('data/team-data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&!Object.keys(STORE).length){STORE=d;persist()}}).catch(()=>{});
+
+}
+</script>
+</body>
+</html>

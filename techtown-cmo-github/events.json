@@ -1,0 +1,101 @@
+{
+ "lastSync": "2026-11-26T23:19:36+00:00",
+ "sources": "techtowndetroit.org events feed + data/manual-events.json",
+ "range": [
+  "2026-11-12",
+  "2029-11-26"
+ ],
+ "events": [
+  {
+   "id": "the-shop-at-techtown-2026-12-02",
+   "title": "The SHOP at TechTown",
+   "date": "2026-12-02",
+   "time": "11:00 am – 2:00 pm",
+   "location": "TechTown Detroit, 440 Burroughs Street, Detroit",
+   "stream": "smb",
+   "tier": "standard",
+   "public": true,
+   "source": "website",
+   "url": "https://techtowndetroit.org/event/the-shop-at-techtown-11/",
+   "desc": "A monthly retail pop-up marketplace featuring local entrepreneurs."
+  },
+  {
+   "public": false,
+   "source": "team",
+   "url": "",
+   "id": "ss-bootcamp-c2-kickoff",
+   "title": "Start Studio ID Bootcamp: Cohort 2 kickoff",
+   "date": "2026-12-07",
+   "time": "5:30 – 7:30 pm",
+   "location": "Zoom",
+   "stream": "ideate",
+   "tier": "milestone",
+   "desc": "Six-session bootcamp (Dec 7 – Feb 1) with rotating mentors."
+  },
+  {
+   "public": false,
+   "source": "team",
+   "url": "",
+   "id": "v313-pitch-2026-12-08",
+   "title": "Venture313 Pitch Competition",
+   "date": "2026-12-08",
+   "time": "11:00 am – 3:00 pm",
+   "location": "TBD",
+   "stream": "gtm",
+   "tier": "flagship",
+   "desc": "On the Tech-Based Programs calendar; not yet on the public events page."
+  },
+  {
+   "id": "the-pop-up-playbook-2026-12-09",
+   "title": "The Pop-Up Playbook",
+   "date": "2026-12-09",
+   "time": "11:30 am – 1:00 pm",
+   "location": "Livonia-Westland Chamber of Commerce, 8028 N Wayne Rd, Westland",
+   "stream": "smb",
+   "tier": "standard",
+   "public": true,
+   "source": "website",
+   "url": "https://techtowndetroit.org/event/the-pop-up-playbook/",
+   "desc": "How to plan, market and run a successful pop-up event."
+  },
+  {
+   "id": "let-s-start-your-business-inkster-2026-12-12",
+   "title": "Let’s Start Your Business – Inkster",
+   "date": "2026-12-12",
+   "time": "11:15 am – 2:15 pm",
+   "location": "Leanna Hicks Public Library of Inkster, 2500 Hamlin Dr., Inkster",
+   "stream": "smb",
+   "tier": "standard",
+   "public": true,
+   "source": "website",
+   "url": "https://techtowndetroit.org/event/lets-start-your-business-inkster/",
+   "desc": "Leave with a business filed with the State of Michigan in one afternoon. We cover the $50 filing fee."
+  },
+  {
+   "id": "start-studio-showcase-2026-2026-12-16",
+   "title": "Start Studio Showcase 2026",
+   "date": "2026-12-16",
+   "time": "5:00 pm – 9:00 pm",
+   "location": "WSU Industry Innovation Center (I2C), 461 Burroughs St, Detroit",
+   "stream": "ideate",
+   "tier": "flagship",
+   "public": true,
+   "source": "website + team",
+   "url": "https://techtowndetroit.org/event/start-studio-showcase-2026/",
+   "desc": "The Start Studio 2026 Demo Day and Showcase."
+  },
+  {
+   "public": false,
+   "source": "team",
+   "url": "",
+   "id": "ss-defense-panel-2027-02-01",
+   "title": "Start Studio Cohort 2 defense panel",
+   "date": "2027-02-01",
+   "time": "5:30 – 7:30 pm",
+   "location": "Zoom",
+   "stream": "ideate",
+   "tier": "milestone",
+   "desc": "Coach defense panel; needs 3–4 mentors."
+  }
+ ]
+}
